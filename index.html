@@ -211,6 +211,10 @@ dialog form{padding:22px;gap:14px}dialog h3{font-size:19px;letter-spacing:-.02em
 .chips button{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 7px;border-radius:999px}
 .chips button .logo{width:28px;height:28px;border-radius:9px;font-size:10px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .irows{table-layout:auto}.irows td{font-size:14px}.irows td:nth-child(2){white-space:normal;width:100%;min-width:0;line-height:1.25}.irows tr.tot td[colspan]{white-space:normal}.irows td.n{white-space:nowrap}
+.irows tr.fxrow td{font-size:13px;color:var(--mute);border-bottom:0;padding-top:0;padding-bottom:12px}.irows tr.fxrow td small{display:block;font-size:11px;opacity:.85}
+.irows tr.fxrow td.n{color:var(--ink);font-weight:700}
+.fxbadge{display:inline-block;margin:-4px 0 12px;padding:6px 12px;border-radius:999px;background:var(--card);box-shadow:var(--shadow2);font-size:13px;color:var(--mute)}.fxbadge b{color:var(--ink)}
+.fxwarn,.fxnote{margin-top:12px;font-size:12px;opacity:.92}.fxwarn{background:rgba(0,0,0,.2);padding:8px 12px;border-radius:12px}
 @media(max-width:520px){.hero{border-radius:22px;padding:20px 20px 18px}.hero .v{font-size:32px}.inst{border-radius:22px}}
 </style>
 <script>
@@ -264,6 +268,7 @@ const FB_VERSION='10.14.1';
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const COLORS=['#0f7a5a','#2563eb','#d97706','#9333ea','#dc2626','#0891b2','#be185d','#65a30d'];
 const TYPES=['Bank','E-wallet','Cash','Credit card','Savings','Other'];
+const CURS={PHP:'Philippine peso',USD:'US dollar',SGD:'Singapore dollar',HKD:'Hong Kong dollar',JPY:'Japanese yen',EUR:'Euro',GBP:'British pound',AUD:'Australian dollar',CAD:'Canadian dollar',NZD:'New Zealand dollar',AED:'UAE dirham',SAR:'Saudi riyal',QAR:'Qatari riyal',KWD:'Kuwaiti dinar',CNY:'Chinese yuan',TWD:'Taiwan dollar',KRW:'South Korean won',THB:'Thai baht',MYR:'Malaysian ringgit',IDR:'Indonesian rupiah',VND:'Vietnamese dong',INR:'Indian rupee',CHF:'Swiss franc',NOK:'Norwegian krone'};
 const SUGGEST=['CASH','GCASH','MAYA','BDO','BPI','UNIONBANK','GOTYME','METROBANK'];
 const DEFCATS=['Food','Groceries','Transport','Bills','Shopping','Health','Pets','Kids','Savings','Other'];
 
@@ -281,7 +286,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 
 /* ---------- data model ----------
-   account: {id,name,type,color,start,since,created, logo,icon,mainLabel, subs:[{id,name,icon,start}]}
+   account: {id,name,type,color,start,since,created, cur, logo,icon,mainLabel, subs:[{id,name,icon,start}]}
    tx:      {id,kind:'expense'|'income'|'transfer',date,amount,acct,sub,to,toSub,cat,note,created}
    (sub / toSub = '' means the bank's main balance)
    Every record has its own id, so each one syncs on its own and two devices
@@ -290,8 +295,8 @@ const blank=()=>({accounts:[],tx:[],currency:'₱'});
 function normalize(j){
   const t0=Date.now();
   return{
-    accounts:(j.accounts||[]).map((a,i)=>({id:String(a.id),name:String(a.name||'Account'),type:a.type||'Bank',color:a.color||COLORS[0],start:+a.start||0,since:a.since||ym(new Date()),created:a.created||t0+i,logo:a.logo||'',icon:a.icon||'',brand:a.brand||'',mainLabel:a.mainLabel||'',subs:(a.subs||[]).map(s=>({id:String(s.id),name:String(s.name||'Sub-account'),icon:s.icon||'',start:+s.start||0}))})),
-    tx:(j.tx||[]).map((t,i)=>({id:String(t.id),kind:t.kind,date:t.date,amount:+t.amount||0,acct:String(t.acct),sub:t.sub?String(t.sub):'',to:t.to==null?null:String(t.to),toSub:t.toSub?String(t.toSub):'',cat:t.cat||'',note:t.note||'',created:t.created||t0+i})),
+    accounts:(j.accounts||[]).map((a,i)=>({id:String(a.id),name:String(a.name||'Account'),type:a.type||'Bank',color:a.color||COLORS[0],start:+a.start||0,since:a.since||ym(new Date()),created:a.created||t0+i,cur:CURS[a.cur]?a.cur:'PHP',logo:a.logo||'',icon:a.icon||'',brand:a.brand||'',mainLabel:a.mainLabel||'',subs:(a.subs||[]).map(s=>({id:String(s.id),name:String(s.name||'Sub-account'),icon:s.icon||'',start:+s.start||0}))})),
+    tx:(j.tx||[]).map((t,i)=>({id:String(t.id),kind:t.kind,date:t.date,amount:+t.amount||0,acct:String(t.acct),sub:t.sub?String(t.sub):'',to:t.to==null?null:String(t.to),toSub:t.toSub?String(t.toSub):'',toAmt:+t.toAmt>0?+t.toAmt:0,cat:t.cat||'',note:t.note||'',created:t.created||t0+i})),
     currency:j.currency||'₱'};
 }
 function loadLocal(){
@@ -408,7 +413,25 @@ const accountsSorted=()=>[...S.accounts].sort((a,b)=>(a.created||0)-(b.created||
 const visible=month=>accountsSorted().filter(a=>a.since<=month);
 const sorted=list=>[...list].sort((a,b)=>a.date.localeCompare(b.date)||(a.created||0)-(b.created||0));
 const cats=()=>[...new Set([...DEFCATS,...S.tx.map(t=>t.cat).filter(Boolean)])];
-const money=c=>(c<0?'-':'')+S.currency+(Math.abs(c)/100).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+/* ---------- currencies: every account has its own currency; all totals are in pesos (PHP) ---------- */
+const SYM={USD:'US$',SGD:'S$',HKD:'HK$',JPY:'¥',EUR:'€',GBP:'£',AUD:'A$',CAD:'C$',NZD:'NZ$',CNY:'CN¥',TWD:'NT$',KRW:'₩',INR:'₹',THB:'฿'};
+const money=(c,cur)=>{cur=cur||'PHP';const sym=cur==='PHP'?S.currency:(SYM[cur]||cur+' ');
+  return (c<0?'-':'')+sym+(Math.abs(c)/100).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2})};
+/* rates: 1 PHP = FX.r[CODE] units. Fetched online (cached for offline). P.fx holds your own rate per currency, for example the BDO rate. */
+let FX={};try{FX=JSON.parse(localStorage.getItem('bank-tracker-fx'))||{}}catch(e){}
+const missingFx=new Set();
+const phpPer=cur=>{if(!cur||cur==='PHP')return 1;const m=P.fx&&+P.fx[cur];if(m>0)return m;const r=FX.r&&+FX.r[cur];return r>0?1/r:null};
+const toPHP=(c,cur)=>{const r=phpPer(cur);if(r==null){missingFx.add(cur);return 0}return Math.round(c*r)};
+const curOf=id=>(acct(id)||{}).cur||'PHP';
+/* what the receiving account gets in a transfer: the typed amount, or the converted one across currencies */
+function recv(t){const a=cents(t.amount);if(t.toAmt>0)return cents(t.toAmt);const f=curOf(t.acct),g=curOf(t.to);if(f===g)return a;
+  const r1=phpPer(f),r2=phpPer(g);return r1&&r2?Math.round(a*r1/r2):a}
+async function refreshRates(force){
+  if(!force&&FX.t&&Date.now()-FX.t<6*36e5)return false;
+  for(const u of['https://open.er-api.com/v6/latest/PHP','https://api.frankfurter.app/latest?from=PHP']){
+    try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)continue;const j=await r.json();
+      if(j&&j.rates&&j.rates.USD){FX={t:Date.now(),src:new URL(u).hostname,r:{...j.rates,PHP:1}};try{localStorage.setItem('bank-tracker-fx',JSON.stringify(FX))}catch(e){}return true}}catch(e){}}
+  return false}
 /* A bank holds money in "pockets": its main balance plus any sub-accounts you add
    (for example Regular Savings or Educational Savings). Balances are always
    calculated from the transactions, so devices never disagree about them. */
@@ -468,6 +491,8 @@ function brandOf(a){
   const n=String(a.name||'').toLowerCase();
   return PHBANKS.find(b=>b.m.test(n))||null;
 }
+const hasFx=()=>S.accounts.some(a=>a.cur&&a.cur!=='PHP');
+const fxNote=()=>'Foreign accounts converted at '+(FX.t?'rates from '+new Date(FX.t).toLocaleDateString('en-PH',{month:'short',day:'numeric'}):'your own rates')+(P.fx&&Object.keys(P.fx).length?' (your own rates where set)':'');
 const subsOf=a=>a.subs||[];
 /* effect of a transaction on one pocket (id = bank, sub = '' for the main balance), in cents */
 function effP(t,id,sub){
@@ -475,7 +500,7 @@ function effP(t,id,sub){
   const from=t.acct===id&&(t.sub||'')===sub, to=t.to===id&&(t.toSub||'')===sub;
   if(t.kind==='income')return from?a:0;
   if(t.kind==='expense')return from?-a:0;
-  if(t.kind==='transfer')return (to?a:0)-(from?a:0);
+  if(t.kind==='transfer')return (to?recv(t):0)-(from?a:0);
   return 0;
 }
 /* effect on a whole bank: money moved between its own sub-accounts nets to zero */
@@ -483,7 +508,7 @@ function eff(t,id){
   const a=cents(t.amount);
   if(t.kind==='income')return t.acct===id?a:0;
   if(t.kind==='expense')return t.acct===id?-a:0;
-  if(t.kind==='transfer')return (t.to===id?a:0)-(t.acct===id?a:0);
+  if(t.kind==='transfer')return (t.to===id?recv(t):0)-(t.acct===id?a:0);
   return 0;
 }
 const involves=(t,id)=>t.acct===id||t.to===id;
@@ -579,11 +604,12 @@ function instCard(a){
   const s=stats(a,cur),compact=P.compact!==false,rows=[];
   if(showMain(a))rows.push({sub:'',name:mainName(a),icon:'🏦',ps:pstats(a,'',cur)});
   subsOf(a).forEach(x=>rows.push({sub:x.id,name:x.name,icon:x.icon||'💰',ps:pstats(a,x.id,cur)}));
-  const kcell=c=>compact?`<td class="n k">${K(c)}</td>`:'';
+  const fxr=phpPer(a.cur),kcell=c=>compact?`<td class="n k">${K(toPHP(c,a.cur))}</td>`:'',M=c=>money(c,a.cur);
   return`<div class="inst" style="--c:${(brandOf(a)||{}).c||a.color}">
-    <div class="ihead" data-acc="${esc(a.id)}">${logoHTML(a)}<div class="iname">${esc(a.name)}<small>${esc(a.type)}</small></div></div>
-    <table class="irows">`+rows.map(r=>`<tr data-go data-acc="${esc(a.id)}" data-sub="${esc(r.sub)}"><td class="ic">${esc(r.icon)}</td><td>${esc(r.name)}</td><td class="n ${r.ps.closing<0?'neg':''}">${money(r.ps.closing)}</td>${kcell(r.ps.closing)}</tr>`).join('')+
-    `<tr class="tot"><td colspan="2">Total ${esc(a.name)}:</td><td class="n ${s.closing<0?'neg':''}">${money(s.closing)}</td>${kcell(s.closing)}</tr></table></div>`;
+    <div class="ihead" data-acc="${esc(a.id)}">${logoHTML(a)}<div class="iname">${esc(a.name)}<small>${esc(a.type)}${a.cur!=='PHP'?' · '+a.cur:''}</small></div></div>
+    <table class="irows">`+rows.map(r=>`<tr data-go data-acc="${esc(a.id)}" data-sub="${esc(r.sub)}"><td class="ic">${esc(r.icon)}</td><td>${esc(r.name)}</td><td class="n ${r.ps.closing<0?'neg':''}">${M(r.ps.closing)}</td>${kcell(r.ps.closing)}</tr>`).join('')+
+    `<tr class="tot"><td colspan="2">Total ${esc(a.name)}:</td><td class="n ${s.closing<0?'neg':''}">${M(s.closing)}</td>${kcell(s.closing)}</tr>`+
+    (a.cur!=='PHP'?`<tr class="fxrow"><td colspan="2">≈ in pesos<small>${fxr?'1 '+a.cur+' = ₱'+fxr.toLocaleString('en-PH',{maximumFractionDigits:4}):'no rate yet, see Settings'}</small></td><td class="n">${money(toPHP(s.closing,a.cur))}</td>${compact?'<td class="n k"></td>':''}</tr>`:'')+`</table></div>`;
 }
 function vOverview(v){
   const accts=visible(cur);
@@ -593,15 +619,15 @@ function vOverview(v){
     v.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>editAccount(null,b.dataset.n));
     $('#new').onclick=()=>editAccount(null);return;
   }
-  let open=0,close=0;accts.forEach(a=>{const s=stats(a,cur);open+=s.opening;close+=s.closing});
+  missingFx.clear();let open=0,close=0;accts.forEach(a=>{const s=stats(a,cur);open+=toPHP(s.opening,a.cur);close+=toPHP(s.closing,a.cur)});
   const ids=new Set(accts.map(a=>a.id));
   const mt=S.tx.filter(t=>mOf(t.date)===cur&&ids.has(t.acct));
-  const inc=mt.filter(t=>t.kind==='income').reduce((s,t)=>s+cents(t.amount),0);
-  const exp=mt.filter(t=>t.kind==='expense').reduce((s,t)=>s+cents(t.amount),0);
-  let h=`<div class="hero"><div class="k">Grand total · end of ${mlabel(cur)}</div><div class="v">${money(close)}</div>
-    <div class="sub"><span>Opening<b>${money(open)}</b></span><span>Income<b>+${money(inc)}</b></span><span>Expenses<b>-${money(exp)}</b></span></div></div>`;
+  const inc=mt.filter(t=>t.kind==='income').reduce((s,t)=>s+toPHP(cents(t.amount),curOf(t.acct)),0);
+  const exp=mt.filter(t=>t.kind==='expense').reduce((s,t)=>s+toPHP(cents(t.amount),curOf(t.acct)),0);
+  let h=`<div class="hero"><div class="k">Grand total in pesos · end of ${mlabel(cur)}</div><div class="v">${money(close)}</div>
+    <div class="sub"><span>Opening<b>${money(open)}</b></span><span>Income<b>+${money(inc)}</b></span><span>Expenses<b>-${money(exp)}</b></span></div>${missingFx.size?`<div class="fxwarn">No exchange rate yet for ${[...missingFx].join(', ')}. Those accounts are left out of the total. Connect to the internet once, or set a rate in Settings.</div>`:(hasFx()?`<div class="fxnote">${fxNote()}</div>`:'')}</div>`;
   h+=`<div class="insts">`+accts.map(instCard).join('')+`<div class="inst addcard" id="addacc">+ Add account</div></div>`;
-  const cat={};mt.filter(t=>t.kind==='expense').forEach(t=>{const k=t.cat||'Uncategorized';cat[k]=(cat[k]||0)+cents(t.amount)});
+  const cat={};mt.filter(t=>t.kind==='expense').forEach(t=>{const k=t.cat||'Uncategorized';cat[k]=(cat[k]||0)+toPHP(cents(t.amount),curOf(t.acct))});
   const rows=Object.entries(cat).sort((a,b)=>b[1]-a[1]),mx=rows.length?rows[0][1]:1;
   h+=`<div class="panel"><h2>Spending by category</h2>`+(rows.length?`<div class="bars">`+rows.map(([k,c])=>`<div class="bar"><span>${esc(k)}</span><span class="t"><i style="width:${Math.max(3,c/mx*100)}%"></i></span><span>${money(c)}</span></div>`).join('')+`</div>`:`<div class="empty">No expenses in ${mlabel(cur)}.</div>`)+`</div>`;
   const rec=sorted(mt).reverse().slice(0,12);
@@ -624,15 +650,16 @@ function desc(t,view,showSub){
 }
 /* sub: undefined = whole bank, otherwise the pocket being viewed */
 function txRow(t,view,bal,sub){
+  const cc=view===null?curOf(t.acct):curOf(view);
   const e=view===null?(t.kind==='income'?cents(t.amount):t.kind==='expense'?-cents(t.amount):0):(sub===undefined?eff(t,view):effP(t,view,sub));
   const neutral=t.kind==='transfer'&&(view===null||e===0);
-  const amt=neutral?`<span>${money(cents(t.amount))}</span>`:`<span class="${e<0?'neg':'pos'}">${e>0?'+':''}${money(e)}</span>`;
-  return`<tr class="click" data-id="${esc(t.id)}"><td>${dfmt(t.date)}</td>${view===null?`<td>${esc(podName(t.acct,t.sub))}</td>`:''}<td class="wrap">${desc(t,view,sub===undefined)}</td><td class="n">${amt}</td>${bal!==undefined?`<td class="n ${bal<0?'neg':''}">${money(bal)}</td>`:''}</tr>`;
+  const amt=neutral?`<span>${money(cents(t.amount),cc)}</span>`:`<span class="${e<0?'neg':'pos'}">${e>0?'+':''}${money(e,cc)}</span>`;
+  return`<tr class="click" data-id="${esc(t.id)}"><td>${dfmt(t.date)}</td>${view===null?`<td>${esc(podName(t.acct,t.sub))}</td>`:''}<td class="wrap">${desc(t,view,sub===undefined)}</td><td class="n">${amt}</td>${bal!==undefined?`<td class="n ${bal<0?'neg':''}">${money(bal,cc)}</td>`:''}</tr>`;
 }
 
 /* ---------- account tab ---------- */
 function vAccount(v,a){
-  const subs=subsOf(a),main=showMain(a);
+  const subs=subsOf(a),main=showMain(a),M=c=>money(c,a.cur);
   let view=subView[a.id]===undefined?'all':subView[a.id];
   if(view!=='all'&&!(view===''&&main)&&!subs.some(x=>x.id===view))view='all';
   const s=view==='all'?stats(a,cur):pstats(a,view,cur);
@@ -640,7 +667,7 @@ function vAccount(v,a){
   const list=sorted(S.tx.filter(t=>mOf(t.date)===cur&&(view==='all'?involves(t,a.id):E(t)!==0)));
   let run=s.opening;const withBal=list.map(t=>{run+=E(t);return{t,bal:run}}).reverse();
   const vname=view==='all'?a.name:view===''?mainName(a):subs.find(x=>x.id===view).name;
-  let h=`<div class="ahead"><div style="display:flex;gap:12px;align-items:center">${logoHTML(a,true)}<div><div style="font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase">${esc(a.type)}</div><h2>${esc(a.name)}</h2></div></div>
+  let h=`<div class="ahead"><div style="display:flex;gap:12px;align-items:center">${logoHTML(a,true)}<div><div style="font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase">${esc(a.type)}${a.cur!=='PHP'?' · '+a.cur:''}</div><h2>${esc(a.name)}</h2></div></div>
     <div class="btns"><button id="ea">Edit account</button></div></div>`;
   if(subs.length){
     h+=`<div class="chipbar"><button data-v="all" class="${view==='all'?'on':''}">All</button>`+
@@ -648,21 +675,22 @@ function vAccount(v,a){
       subs.map(x=>`<button data-v="${esc(x.id)}" class="${view===x.id?'on':''}">${esc((x.icon||'💰')+' '+x.name)}</button>`).join('')+`</div>`;
   }
   h+=`<div class="stats">
-    <div class="stat"><div class="k">${view==='all'?'Balance · end of month':esc(vname)+' · end of month'}</div><div class="v ${s.closing<0?'neg':''}">${money(s.closing)}</div></div>
-    <div class="stat"><div class="k">Opening</div><div class="v">${money(s.opening)}</div></div>
-    <div class="stat"><div class="k">Money in</div><div class="v pos">+${money(s.inn)}</div></div>
-    <div class="stat"><div class="k">Money out</div><div class="v neg">-${money(s.out)}</div></div></div>
+    <div class="stat"><div class="k">${view==='all'?'Balance · end of month':esc(vname)+' · end of month'}</div><div class="v ${s.closing<0?'neg':''}">${M(s.closing)}</div></div>
+    <div class="stat"><div class="k">Opening</div><div class="v">${M(s.opening)}</div></div>
+    <div class="stat"><div class="k">Money in</div><div class="v pos">+${M(s.inn)}</div></div>
+    <div class="stat"><div class="k">Money out</div><div class="v neg">-${M(s.out)}</div></div></div>
   <div class="panel"><h2>Sub-accounts <button class="pri" id="addsub" style="padding:4px 12px">+ Add</button></h2>`;
   if(subs.length){
     h+=`<div class="scroll"><table class="irows">`+
-      (main?`<tr data-main class="click"><td class="ic">🏦</td><td>${esc(mainName(a))}</td><td class="n">${money(pstats(a,'',cur).closing)}</td></tr>`:'')+
-      subs.map(x=>{const c=pstats(a,x.id,cur).closing;return`<tr class="click" data-sub="${esc(x.id)}"><td class="ic">${esc(x.icon||'💰')}</td><td>${esc(x.name)}</td><td class="n ${c<0?'neg':''}">${money(c)}</td></tr>`}).join('')+
-      `<tr class="tot"><td colspan="2">Total ${esc(a.name)}:</td><td class="n">${money(stats(a,cur).closing)}</td></tr></table></div><div class="hint" style="padding-top:10px">Tap a sub-account to rename it, change its icon or starting balance.</div>`;
+      (main?`<tr data-main class="click"><td class="ic">🏦</td><td>${esc(mainName(a))}</td><td class="n">${M(pstats(a,'',cur).closing)}</td></tr>`:'')+
+      subs.map(x=>{const c=pstats(a,x.id,cur).closing;return`<tr class="click" data-sub="${esc(x.id)}"><td class="ic">${esc(x.icon||'💰')}</td><td>${esc(x.name)}</td><td class="n ${c<0?'neg':''}">${M(c)}</td></tr>`}).join('')+
+      `<tr class="tot"><td colspan="2">Total ${esc(a.name)}:</td><td class="n">${M(stats(a,cur).closing)}</td></tr></table></div><div class="hint" style="padding-top:10px">Tap a sub-account to rename it, change its icon or starting balance.</div>`;
   }else h+=`<div class="empty">Split this account into your own sub-accounts, for example Regular Savings or Educational Savings. Each one keeps its own balance.</div>`;
   h+=`</div><div class="panel"><h2>${mlabel(cur)} transactions${view==='all'?'':' · '+esc(vname)} <span class="btns"><button data-k="expense">− Expense</button><button data-k="income">+ Income</button><button data-k="transfer">⇄ Transfer</button></span></h2>`;
   h+=withBal.length?`<div class="scroll"><table><tr><th>Date</th><th>Details</th><th class="n">Amount</th><th class="n">Balance</th></tr>`+withBal.map(x=>txRow(x.t,a.id,x.bal,view==='all'?undefined:view)).join('')+
-    `<tr><td colspan="3" style="color:var(--mute)">Opening balance</td><td class="n" style="color:var(--mute)">${money(s.opening)}</td></tr></table></div>`:
-    `<div class="empty">No transactions in ${mlabel(cur)}.<br>Opening balance: ${money(s.opening)}</div>`;
+    `<tr><td colspan="3" style="color:var(--mute)">Opening balance</td><td class="n" style="color:var(--mute)">${M(s.opening)}</td></tr></table></div>`:
+    `<div class="empty">No transactions in ${mlabel(cur)}.<br>Opening balance: ${M(s.opening)}</div>`;
+  if(a.cur!=='PHP'){const r=phpPer(a.cur);h=h.replace('<div class="stats">',`<div class="fxbadge">≈ <b>${r?money(toPHP(s.closing,a.cur)):'no rate yet'}</b> in pesos${r?' · 1 '+a.cur+' = ₱'+r.toLocaleString('en-PH',{maximumFractionDigits:4}):''}</div><div class="stats">`)}
   v.innerHTML=h+`</div>`;
   $('#ea').onclick=()=>editAccount(a.id);
   $('#addsub').onclick=()=>editSub(a.id,null);
@@ -698,9 +726,19 @@ function cloudPanel(){
     <div>Signed in as <b>${esc(user.email||'')}</b>. Changes sync automatically, and also while offline once you are back online.</div>
     <div class="btns">${hasLocal?`<button class="pri" id="up">Upload this device's data (${L.accounts.length} accounts, ${L.tx.length} transactions)</button>`:''}<button id="so">Sign out</button></div></div></div>`;
 }
+function fxPanel(){
+  const used=[...new Set(S.accounts.map(a=>a.cur).filter(c=>c&&c!=='PHP'))];
+  const when=FX.t?new Date(FX.t).toLocaleString('en-PH',{dateStyle:'medium',timeStyle:'short'})+' · '+esc(FX.src||''):'never (connect to the internet)';
+  return`<div class="panel"><h2>Exchange rates to peso <button id="fxr">Refresh now</button></h2><div class="pad" style="max-width:none">`+
+   (used.length?used.map(c=>{const auto=FX.r&&FX.r[c]>0?1/FX.r[c]:null;
+     return`<div><label for="fx-${c}">1 ${c} = ? PHP</label><input id="fx-${c}" data-fx="${c}" type="number" step="0.0001" inputmode="decimal" value="${P.fx&&P.fx[c]||''}" placeholder="${auto?'auto: '+auto.toFixed(4):'no rate yet'}"></div>`}).join('')+
+   `<div class="hint" style="padding:0">Leave a box empty to use the automatic rate. Type your own to match your bank (for example BDO's selling or buying rate); it stays on this device.</div>`
+   :`<div class="hint" style="padding:0">Set a currency on an account (Edit account) and its rate appears here.</div>`)+
+   `<div class="hint" style="padding:0">Automatic rates last updated: ${when}. They are mid-market rates from a free public service, close to what Google shows. BDO's own rate includes a bank spread, so it differs slightly.</div></div></div>`}
 function vSettings(v){
   v.innerHTML=cloudPanel()+themePanel()+`<div class="panel"><h2>General</h2><div class="pad"><div><label for="cu">Currency symbol</label><input id="cu" value="${esc(S.currency)}" maxlength="4"></div>
     <label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink);font-weight:500;cursor:pointer"><input type="checkbox" id="cpt" style="width:auto" ${P.compact!==false?'checked':''}> Show compact amounts (K) column on the Overview</label></div></div>
+  ${fxPanel()}
   <div class="panel"><h2>Backup &amp; data</h2><div style="padding:16px;display:flex;gap:8px;flex-wrap:wrap">
     <button class="pri" id="bk">Download backup (JSON)</button><button id="rs">Restore from backup</button><button id="csv">Export all transactions (CSV)</button>
     <button class="danger" id="wipe">Erase everything</button><input type="file" id="file" accept=".json" hidden></div>
@@ -716,13 +754,15 @@ function vSettings(v){
   v.querySelectorAll('input[name=tm]').forEach(r=>r.onchange=()=>setTheme(r.value,null));
   v.querySelectorAll('input[name=ta]').forEach(r=>r.onchange=()=>setTheme(null,r.value));
   $('#cu').onchange=e=>{setCurrency(e.target.value||'₱');render()};
+  if($('#fxr'))$('#fxr').onclick=async()=>{toast('Updating rates…');const ok=await refreshRates(true);toast(ok?'Rates updated':'Could not reach the rate service. Using the last saved rates.');render()};
+  v.querySelectorAll('[data-fx]').forEach(i=>i.onchange=()=>{P.fx=P.fx||{};const x=parseFloat(i.value);if(x>0)P.fx[i.dataset.fx]=x;else delete P.fx[i.dataset.fx];savePrefs();toast('Saved')});
   $('#cpt').onchange=e=>{P.compact=e.target.checked;savePrefs();toast(P.compact?'K column on':'K column off')};
   $('#bk').onclick=()=>dl(`accounts-backup-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify({accounts:S.accounts,tx:S.tx,currency:S.currency},null,1),'application/json');
   $('#rs').onclick=()=>$('#file').click();
   $('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const j=JSON.parse(t);if(!j.accounts||!j.tx)throw 0;restore(normalize(j))}catch(x){alert('That file is not a valid backup.')}})};
   $('#csv').onclick=()=>{const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
     const sn=(id,sub)=>{const a=acct(id),s=a&&sub?subsOf(a).find(x=>x.id===sub):null;return s?s.name:''};
-    const rows=['Date,Kind,Account,Sub-account,To account,To sub-account,Amount,Category,Note',...sorted(S.tx).map(t=>[t.date,t.kind,(acct(t.acct)||{}).name,sn(t.acct,t.sub),(acct(t.to)||{}).name||'',sn(t.to,t.toSub),t.amount,t.cat||'',t.note||''].map(q).join(','))];
+    const rows=['Date,Kind,Account,Sub-account,To account,To sub-account,Amount,Currency,Amount received,Category,Note',...sorted(S.tx).map(t=>[t.date,t.kind,(acct(t.acct)||{}).name,sn(t.acct,t.sub),(acct(t.to)||{}).name||'',sn(t.to,t.toSub),t.amount,curOf(t.acct),t.toAmt||'',t.cat||'',t.note||''].map(q).join(','))];
     dl('transactions.csv','﻿'+rows.join('\n'),'text/csv')};
   $('#wipe').onclick=wipe;
 }
@@ -762,7 +802,7 @@ function wipe(){
 const dlg=$('#dlg');
 const emoRow=()=>EMOJIS.map(e=>`<button type="button" class="emo" data-e="${e}">${e}</button>`).join('');
 function editAccount(id,preName){
-  const a=id?acct(id):{name:preName||'',type:preName==='CASH'?'Cash':['GCASH','MAYA','GOTYME'].includes(preName)?'E-wallet':'Bank',color:COLORS[S.accounts.length%COLORS.length],start:'',since:cur,logo:'',icon:'',mainLabel:''};
+  const a=id?acct(id):{name:preName||'',type:preName==='CASH'?'Cash':['GCASH','MAYA','GOTYME'].includes(preName)?'E-wallet':'Bank',color:COLORS[S.accounts.length%COLORS.length],start:'',since:cur,cur:'PHP',logo:'',icon:'',mainLabel:''};
   let logo=a.logo||'',brand=a.brand||'',picked=false;
   dlg.innerHTML=`<form method="dialog" id="f"><h3>${id?'Edit account':'Add account'}</h3>
    <div><label for="an">Name</label><input id="an" value="${esc(a.name)}" required placeholder="e.g. GoTyme Bank"></div>
@@ -775,6 +815,8 @@ function editAccount(id,preName){
    <div><label for="ab">Starting balance</label><input id="ab" type="number" step="0.01" inputmode="decimal" value="${a.start}" placeholder="0.00"></div></div>
    <div class="row2"><div><label for="as">Starting month</label><input id="as" type="month" value="${a.since}" required></div>
    <div><label for="aml">Name of main balance</label><input id="aml" value="${esc(a.mainLabel||'')}" placeholder="Main balance"></div></div>
+   <div><label for="acu">Currency</label><select id="acu">${Object.keys(CURS).map(c=>`<option value="${c}" ${c===(a.cur||'PHP')?'selected':''}>${c} · ${CURS[c]}</option>`).join('')}</select>
+     <div class="hint" style="padding:6px 0 0">Balances of this account are kept in its own currency. Totals across accounts are always shown in pesos.</div></div>
    <div><label>Color</label><div class="colors">${COLORS.map(c=>`<label style="background:${c}"><input type="radio" name="col" value="${c}" ${c===a.color?'checked':''}></label>`).join('')}</div></div>
    <div class="hint" style="padding:0">Starting balance is what the account's main balance held at the start of its starting month. Sub-accounts have their own starting balances. Changing any of them updates every month.</div>
    <div class="acts">${id?'<button type="button" class="danger sp" id="del">Delete</button>':''}<button type="button" id="cx">Cancel</button><button class="pri" value="ok">Save</button></div></form>`;
@@ -795,11 +837,12 @@ function editAccount(id,preName){
   if(id)$('#del').onclick=()=>{const n=S.tx.filter(t=>involves(t,id)).length;
     if(confirm(`Delete "${a.name}"${n?` and its ${n} transaction${n>1?'s':''} (including transfers to or from it)`:''}? This cannot be undone.`)){
       delAccount(id);tab='overview';dlg.close();render();toast('Deleted')}};
-  $('#f').onsubmit=()=>{
+  $('#f').onsubmit=e=>{
     const name=$('#an').value.trim();if(!name)return;
     const emo=logo?'':$('#lgemo').value.trim(),bb=brandOf({name,brand});
-    const o={name,type:$('#at').value,start:parseFloat($('#ab').value)||0,since:$('#as').value||cur,color:(!id&&!picked&&bb)?bb.c:color(),logo,icon:emo,brand,mainLabel:$('#aml').value.trim()};
+    const o={name,type:$('#at').value,start:parseFloat($('#ab').value)||0,since:$('#as').value||cur,color:(!id&&!picked&&bb)?bb.c:color(),cur:$('#acu').value||'PHP',logo,icon:emo,brand,mainLabel:$('#aml').value.trim()};
     const rec=id?{...a,...o}:{id:uid(),created:Date.now(),subs:[],...o};
+    if(id&&rec.cur!==a.cur&&S.tx.some(t=>involves(t,id))&&!confirm(`Change ${a.name} from ${a.cur} to ${rec.cur}? Existing amounts are not converted, they just become ${rec.cur}.`)){e.preventDefault();return}
     putAccount(rec);
     if(!id){tab='a'+rec.id;subView[rec.id]='all';if(rec.since>cur){cur=rec.since;P.cur=cur;savePrefs()}}
     render();toast('Saved')};
@@ -841,12 +884,13 @@ function editTx(id,defAcct,defKind,defSub){
   const opts=sel=>accountsSorted().map(a=>`<option value="${esc(a.id)}" ${a.id===sel?'selected':''}>${esc(a.name)}</option>`).join('');
   dlg.innerHTML=`<form method="dialog" id="f"><h3>${id?'Edit transaction':'Add transaction'}</h3>
    <div class="seg">${['expense','income','transfer'].map(k=>`<label><input type="radio" name="k" value="${k}" ${t.kind===k?'checked':''}>${k[0].toUpperCase()+k.slice(1)}</label>`).join('')}</div>
-   <div class="row2"><div><label for="ta">Amount</label><input id="ta" type="number" step="0.01" min="0.01" inputmode="decimal" required value="${t.amount}"></div>
+   <div class="row2"><div><label for="ta" id="lamt">Amount</label><input id="ta" type="number" step="0.01" min="0.01" inputmode="decimal" required value="${t.amount}"></div>
    <div><label for="td">Date</label><input id="td" type="date" required value="${t.date}"></div></div>
    <div><label for="tc" id="lc">Account</label><select id="tc">${opts(t.acct)}</select></div>
    <div id="wsub"><label for="ts" id="lsub">Sub-account</label><select id="ts"></select></div>
    <div id="wto"><label for="tt">To account</label><select id="tt"></select></div>
    <div id="wtosub"><label for="tts">To sub-account</label><select id="tts"></select></div>
+   <div id="wrecv"><label for="trv" id="lrecv">Amount received</label><input id="trv" type="number" step="0.01" min="0" inputmode="decimal" value="${t.toAmt||''}"><div class="hint" id="rhint" style="padding:6px 0 0"></div></div>
    <div id="wcat"><label for="tg">Category</label><input id="tg" list="dl-cats" value="${esc(t.cat)}" placeholder="Food, Bills…"></div>
    <div><label for="tn">Note</label><input id="tn" value="${esc(t.note)}"></div>
    <div class="acts">${id?'<button type="button" class="danger sp" id="del">Delete</button>':''}<button type="button" id="cx">Cancel</button><button class="pri" value="ok">Save</button></div></form>`;
@@ -861,10 +905,19 @@ function editTx(id,defAcct,defKind,defSub){
     $('#lc').textContent=tr?'From account':'Account';$('#lsub').textContent=tr?'From sub-account':'Sub-account';
     $('#tt').innerHTML=opts(selTo);
     fillSub($('#ts'),$('#tc').value,selSub);
-    if(tr)fillSub($('#tts'),$('#tt').value,selToSub);else $('#wtosub').style.display='none'};
+    if(tr)fillSub($('#tts'),$('#tt').value,selToSub);else $('#wtosub').style.display='none';
+    updRecv()};
+  let recvEdited=!!t.toAmt;
+  const updRecv=()=>{const f=curOf($('#tc').value),g=curOf($('#tt').value),x=kind()==='transfer'&&f!==g;
+    $('#lamt').textContent='Amount · '+f;$('#wrecv').style.display=x?'':'none';if(!x)return;
+    const r1=phpPer(f),r2=phpPer(g),amt=parseFloat($('#ta').value)||0;
+    $('#lrecv').textContent='Amount received · '+g;
+    if(r1&&r2){const est=Math.round(amt*r1/r2*100)/100;if(!recvEdited)$('#trv').value=amt?est:'';$('#rhint').textContent=`Estimated from today's rate (1 ${f} = ${(r1/r2).toLocaleString('en-PH',{maximumFractionDigits:4})} ${g}). Change it to what the bank actually credited.`}
+    else $('#rhint').textContent='No exchange rate yet. Type the amount received.'};
+  $('#trv').oninput=()=>{recvEdited=true};$('#ta').oninput=updRecv;
   document.querySelectorAll('input[name=k]').forEach(r=>r.onchange=sync);
-  $('#tc').onchange=()=>{selSub='';sync()};
-  $('#tt').onchange=()=>{selTo=$('#tt').value;selToSub='';sync()};
+  $('#tc').onchange=()=>{selSub='';recvEdited=!!(t.toAmt&&id);sync()};
+  $('#tt').onchange=()=>{selTo=$('#tt').value;selToSub='';recvEdited=!!(t.toAmt&&id);sync()};
   $('#ts').onchange=()=>{selSub=$('#ts').value};
   $('#tts').onchange=()=>{selToSub=$('#tts').value};
   sync();
@@ -877,7 +930,7 @@ function editTx(id,defAcct,defKind,defSub){
     if(k==='transfer'&&to===from&&toSub===sub){e.preventDefault();alert('Choose a different account or sub-account to move the money to.');return}
     let cat=k==='transfer'?'':$('#tg').value.trim();
     cat=cats().find(c=>c.toLowerCase()===cat.toLowerCase())||cat;
-    const n={id:id||uid(),created:id?(t.created||Date.now()):Date.now(),kind:k,date:$('#td').value,amount:amt,acct:from,sub,to,toSub,cat,note:$('#tn').value.trim()};
+    const n={id:id||uid(),created:id?(t.created||Date.now()):Date.now(),kind:k,date:$('#td').value,amount:amt,acct:from,sub,to,toSub,toAmt:(k==='transfer'&&curOf(from)!==curOf(to))?(parseFloat($('#trv').value)||0):0,cat,note:$('#tn').value.trim()};
     [from,to].forEach(x=>{const a=x&&acct(x);if(a&&mOf(n.date)<a.since)putAccount({...a,since:mOf(n.date)})});
     putTx(n);
     P.lastAcct=from;
@@ -890,6 +943,7 @@ setTheme(P.mode||'auto',P.accent||'green');
 render();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 initCloud();
+refreshRates().then(ok=>{if(ok&&!document.querySelector('dialog[open]'))render()});
 </script>
 </body>
 </html>
