@@ -127,23 +127,109 @@ img.logo{padding:3px}
 .emo{padding:3px 8px;font-size:18px;border-radius:8px}
 @media(max-width:520px){.bar{grid-template-columns:90px 1fr 84px}}
 @media print{header,.fab,button{display:none!important}}
+
+/* ===== modern layer: soft surfaces, layered drop shadows, rounded, no hard borders ===== */
+body{font-family:"Inter","SF Pro Text","Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;letter-spacing:-.005em;background:
+  radial-gradient(900px 420px at 85% -120px,color-mix(in srgb,var(--acc) 14%,transparent),transparent 70%),var(--bg);background-attachment:fixed}
+header{background:var(--glass);-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 6px 24px -12px rgba(22,34,27,.18)}
+h1{font-size:19px;font-weight:800;letter-spacing:-.03em}
+button{border:0;background:var(--card);box-shadow:var(--shadow2);border-radius:12px;padding:9px 15px;font-weight:600;transition:transform .12s,box-shadow .15s,filter .15s}
+button:hover{filter:brightness(.985)}button:active{transform:scale(.97)}
+button.pri{background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 88%,#fff),var(--acc) 60%,color-mix(in srgb,var(--acc) 82%,#000));box-shadow:0 6px 16px -4px color-mix(in srgb,var(--acc) 60%,transparent),0 1px 0 rgba(255,255,255,.25) inset}
+#sync{box-shadow:none;background:var(--card);border:0;box-shadow:var(--shadow2)}
+#themebtn,.mnav button{border-radius:999px}
+input,select{background:color-mix(in srgb,var(--ink) 5%,var(--card));border:1.5px solid transparent;border-radius:12px;padding:10px 12px;transition:border-color .15s,box-shadow .15s,background .15s}
+input:focus,select:focus{outline:0;border-color:var(--acc);background:var(--card);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 18%,transparent)}
+.mnav input{background:var(--card);box-shadow:var(--shadow2)}
+label{letter-spacing:.5px;font-size:11px}
+/* tabs become a floating pill strip */
+nav{margin:10px auto 10px;padding:0 12px;gap:6px}
+nav button{border:0!important;border-radius:999px;padding:8px 14px;background:transparent;box-shadow:none;color:var(--mute)}
+nav button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow2)}
+nav .dot{width:8px;height:8px;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 0%,transparent)}
+main{padding-top:6px}
+/* hero */
+.hero{position:relative;overflow:hidden;border-radius:26px;padding:24px 26px 22px;color:var(--onacc);
+  background:radial-gradient(520px 260px at 100% 0,rgba(255,255,255,.22),transparent 60%),linear-gradient(150deg,color-mix(in srgb,var(--acc) 92%,#fff),var(--acc) 45%,color-mix(in srgb,var(--acc) 62%,#000));
+  box-shadow:0 22px 44px -18px color-mix(in srgb,var(--acc) 75%,#000),0 2px 0 rgba(255,255,255,.2) inset}
+.hero .k{letter-spacing:.9px;opacity:.82}
+.hero .v{font-size:38px;letter-spacing:-.03em;margin:2px 0 4px}
+.hero .sub{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.22);gap:28px}
+.hero .sub span{opacity:.95;font-size:12px}.hero .sub b{font-size:16px}
+/* panels */
+.panel,.stat{border:0;border-radius:22px;box-shadow:var(--shadow)}
+.panel>h2{border-bottom:0;padding:16px 20px 10px;font-size:12px;letter-spacing:.9px}
+.stat{padding:14px 16px}.stat .v{font-size:19px;letter-spacing:-.02em}
+th,td{border-bottom:1px solid color-mix(in srgb,var(--line) 65%,transparent)}
+th{padding-top:6px}
+tr.click:hover{background:color-mix(in srgb,var(--acc) 7%,transparent)}
+.bar .t{height:10px;border-radius:99px;background:color-mix(in srgb,var(--acc) 12%,transparent)}.bar .t i{border-radius:99px;background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 70%,#fff),var(--acc))}
+/* bank cards */
+.insts{gap:18px}
+.inst{border:0;border-radius:26px;background:var(--card);box-shadow:var(--shadow);position:relative;transition:transform .18s,box-shadow .18s}
+.inst:hover{transform:translateY(-2px);box-shadow:0 2px 3px rgba(22,34,27,.06),0 18px 40px -10px rgba(22,34,27,.24)}
+.inst::before{content:"";position:absolute;inset:0 0 auto 0;height:96px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 20%,transparent),transparent);pointer-events:none}
+.ihead{position:relative;background:transparent;border:0;padding:16px 18px 10px;gap:13px}
+.iname{font-size:15px;letter-spacing:.6px}
+.iname small{letter-spacing:.8px;margin-top:2px}
+.irows{position:relative}
+.irows td{border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent);padding:11px 14px}
+.irows td:first-child{padding-left:18px}
+.irows td.n:last-child{padding-right:18px}
+.irows td.k{width:74px;border-left:0;font-weight:700;color:var(--mute);background:color-mix(in srgb,var(--ink) 3.5%,transparent)}
+.irows tr.tot td{background:transparent;font-size:15px;padding-top:13px;padding-bottom:15px;border-bottom:0;border-top:1.5px solid color-mix(in srgb,var(--c,var(--acc)) 35%,transparent)}
+.irows td.ic{font-size:17px}
+.inst.addcard{border:2px dashed color-mix(in srgb,var(--mute) 35%,transparent);box-shadow:none;background:transparent;border-radius:26px}
+.inst.addcard::before{display:none}
+.inst.addcard:hover{transform:none;border-color:var(--acc);color:var(--acc)}
+/* logos */
+.logo{width:44px;height:44px;border-radius:14px;border:0;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08),0 6px 14px -4px rgba(0,0,0,.22),0 0 0 1px rgba(0,0,0,.04) inset}
+.logo.lg{width:60px;height:60px;border-radius:18px;font-size:21px}
+.logo.b{font-weight:800;letter-spacing:-.4px;font-size:14px;text-shadow:0 1px 1px rgba(0,0,0,.18)}
+.logo.b.l4{font-size:11.5px}.logo.b.l5{font-size:9.5px}
+.logo.lg.b{font-size:19px}.logo.lg.b.l4{font-size:15px}.logo.lg.b.l5{font-size:12.5px}
+.logo.em{background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.ahead h2{font-size:26px;letter-spacing:-.03em}
+.chipbar button{box-shadow:var(--shadow2);border-radius:999px}
+.chipbar button.on{background:var(--acc);color:var(--onacc)}
+.seg,.seg2{border:0;background:color-mix(in srgb,var(--ink) 6%,var(--card));border-radius:14px;padding:3px;gap:3px}
+.seg label,.seg2 label{border-radius:11px}
+.seg label:has(input:checked),.seg2 label:has(input:checked){background:var(--card);color:var(--ink);box-shadow:var(--shadow2)}
+.fab{width:60px;height:60px;box-shadow:0 14px 28px -8px color-mix(in srgb,var(--acc) 80%,#000),0 2px 0 rgba(255,255,255,.3) inset}
+dialog{border:0;border-radius:28px;box-shadow:0 2px 4px rgba(0,0,0,.08),0 40px 90px -20px rgba(0,0,0,.5);width:min(460px,94vw)}
+dialog::backdrop{background:rgba(12,18,15,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+dialog form{padding:22px;gap:14px}dialog h3{font-size:19px;letter-spacing:-.02em}
+.toast{border-radius:14px;background:rgba(22,28,24,.92);box-shadow:0 12px 30px -8px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px)}
+.colors label{box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.emo{box-shadow:none;background:color-mix(in srgb,var(--ink) 6%,var(--card));padding:4px 9px}
+.subtag{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px;margin-top:10px;max-height:230px;overflow:auto;padding:4px}
+.lib button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;font-size:10.5px;font-weight:600;color:var(--mute);border-radius:14px;box-shadow:none;background:color-mix(in srgb,var(--ink) 4%,var(--card))}
+.lib button .logo{width:38px;height:38px;border-radius:12px}
+.lib button.on{background:color-mix(in srgb,var(--acc) 14%,var(--card));color:var(--ink);box-shadow:0 0 0 2px var(--acc)}
+.lib h4{grid-column:1/-1;margin:6px 0 0;font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;color:var(--mute)}
+.chips button{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 7px;border-radius:999px}
+.chips button .logo{width:28px;height:28px;border-radius:9px;font-size:10px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.irows{table-layout:auto}.irows td{font-size:14px}.irows td:nth-child(2){white-space:normal;width:100%;min-width:0;line-height:1.25}.irows tr.tot td[colspan]{white-space:normal}.irows td.n{white-space:nowrap}
+@media(max-width:520px){.hero{border-radius:22px;padding:20px 20px 18px}.hero .v{font-size:32px}.inst{border-radius:22px}}
 </style>
 <script>
 /* theme: applied before first paint. mode = auto|light|dark, accent = key of PAL */
 window.PAL={
- green :{n:'Emerald',sw:'#0f7a5a',l:{acc:'#0f7a5a',soft:'#dff3ea',bg:'#f4f6f3',line:'#e2e8e3'},d:{acc:'#3ccf9b',soft:'#173a2d',bg:'#0f1512',card:'#18211c',line:'#27342d'}},
- blue  :{n:'Ocean',sw:'#2563eb',l:{acc:'#2563eb',soft:'#dbe7ff',bg:'#f3f5fa',line:'#e0e6f0'},d:{acc:'#6ea0ff',soft:'#1a2a4d',bg:'#0e131c',card:'#172030',line:'#26324a'}},
- violet:{n:'Violet',sw:'#7c3aed',l:{acc:'#7c3aed',soft:'#ece3ff',bg:'#f6f4fa',line:'#e8e3f0'},d:{acc:'#a98bff',soft:'#2a2150',bg:'#14111c',card:'#1f1a2c',line:'#342d48'}},
- rose  :{n:'Rose',sw:'#e11d48',l:{acc:'#e11d48',soft:'#ffe1e8',bg:'#faf4f5',line:'#f0e3e6'},d:{acc:'#ff7a98',soft:'#4a1a27',bg:'#1a1114',card:'#261a1e',line:'#3d2830'}},
- amber :{n:'Amber',sw:'#b45309',l:{acc:'#b45309',soft:'#ffedd0',bg:'#faf6f0',line:'#efe5d6'},d:{acc:'#f0b44a',soft:'#44310f',bg:'#17130c',card:'#211c10',line:'#383122'}},
- slate :{n:'Slate',sw:'#334155',l:{acc:'#334155',soft:'#e2e8f0',bg:'#f3f4f6',line:'#e2e5ea'},d:{acc:'#94a3b8',soft:'#26303d',bg:'#12151a',card:'#1b2028',line:'#2c3440'}}
+ green :{n:'Emerald',sw:'#0f7a5a',l:{acc:'#0f7a5a',soft:'#dff3ea',bg:'#eef1ed',line:'#e6ebe7'},d:{acc:'#3ccf9b',soft:'#173a2d',bg:'#0f1512',card:'#18211c',line:'#27342d'}},
+ blue  :{n:'Ocean',sw:'#2563eb',l:{acc:'#2563eb',soft:'#dbe7ff',bg:'#edf0f7',line:'#e4e9f2'},d:{acc:'#6ea0ff',soft:'#1a2a4d',bg:'#0e131c',card:'#172030',line:'#26324a'}},
+ violet:{n:'Violet',sw:'#7c3aed',l:{acc:'#7c3aed',soft:'#ece3ff',bg:'#f1eef7',line:'#e9e5f1'},d:{acc:'#a98bff',soft:'#2a2150',bg:'#14111c',card:'#1f1a2c',line:'#342d48'}},
+ rose  :{n:'Rose',sw:'#e11d48',l:{acc:'#e11d48',soft:'#ffe1e8',bg:'#f7f0f1',line:'#efe5e8'},d:{acc:'#ff7a98',soft:'#4a1a27',bg:'#1a1114',card:'#261a1e',line:'#3d2830'}},
+ amber :{n:'Amber',sw:'#b45309',l:{acc:'#b45309',soft:'#ffedd0',bg:'#f6f1e9',line:'#eee6d9'},d:{acc:'#f0b44a',soft:'#44310f',bg:'#17130c',card:'#211c10',line:'#383122'}},
+ slate :{n:'Slate',sw:'#334155',l:{acc:'#334155',soft:'#e2e8f0',bg:'#eef0f3',line:'#e4e7ec'},d:{acc:'#94a3b8',soft:'#26303d',bg:'#12151a',card:'#1b2028',line:'#2c3440'}}
 };
 window.applyTheme=function(mode,accent){
   var dark=mode==='dark'||(mode!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
   var p=PAL[accent]||PAL.green,t=dark?p.d:p.l,r=document.documentElement.style;
   var v={'--acc':t.acc,'--accsoft':t.soft,'--bg':t.bg,'--line':t.line,'--card':dark?t.card:'#ffffff',
     '--ink':dark?'#eef1ef':'#16221b','--mute':dark?'#9aa8a0':'#6b7a70','--red':dark?'#ff7b72':'#c62828','--green':dark?'#6fd99a':'#1b8a4b',
-    '--onacc':dark?'#0b1410':'#ffffff','--shadow':dark?'none':'0 1px 2px rgba(20,40,30,.08)'};
+    '--onacc':dark?'#0b1410':'#ffffff','--shadow':dark?'0 1px 0 rgba(255,255,255,.05) inset,0 12px 32px -10px rgba(0,0,0,.65)':'0 1px 2px rgba(22,34,27,.05),0 10px 30px -8px rgba(22,34,27,.16)',
+    '--shadow2':dark?'0 1px 0 rgba(255,255,255,.05) inset,0 4px 14px -4px rgba(0,0,0,.6)':'0 1px 2px rgba(22,34,27,.06),0 4px 12px -3px rgba(22,34,27,.12)','--glass':dark?'rgba(15,19,17,.72)':'rgba(255,255,255,.78)'};
   for(var k in v)r.setProperty(k,v[k]);
   document.documentElement.style.colorScheme=dark?'dark':'light';
   var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',t.acc);
@@ -178,7 +264,7 @@ const FB_VERSION='10.14.1';
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const COLORS=['#0f7a5a','#2563eb','#d97706','#9333ea','#dc2626','#0891b2','#be185d','#65a30d'];
 const TYPES=['Bank','E-wallet','Cash','Credit card','Savings','Other'];
-const SUGGEST=['CASH','GCASH','MAYA','MARIBANK','BDO','BPI','GOTYME'];
+const SUGGEST=['CASH','GCASH','MAYA','BDO','BPI','UNIONBANK','GOTYME','METROBANK'];
 const DEFCATS=['Food','Groceries','Transport','Bills','Shopping','Health','Pets','Kids','Savings','Other'];
 
 /* ---------- small helpers ---------- */
@@ -204,7 +290,7 @@ const blank=()=>({accounts:[],tx:[],currency:'₱'});
 function normalize(j){
   const t0=Date.now();
   return{
-    accounts:(j.accounts||[]).map((a,i)=>({id:String(a.id),name:String(a.name||'Account'),type:a.type||'Bank',color:a.color||COLORS[0],start:+a.start||0,since:a.since||ym(new Date()),created:a.created||t0+i,logo:a.logo||'',icon:a.icon||'',mainLabel:a.mainLabel||'',subs:(a.subs||[]).map(s=>({id:String(s.id),name:String(s.name||'Sub-account'),icon:s.icon||'',start:+s.start||0}))})),
+    accounts:(j.accounts||[]).map((a,i)=>({id:String(a.id),name:String(a.name||'Account'),type:a.type||'Bank',color:a.color||COLORS[0],start:+a.start||0,since:a.since||ym(new Date()),created:a.created||t0+i,logo:a.logo||'',icon:a.icon||'',brand:a.brand||'',mainLabel:a.mainLabel||'',subs:(a.subs||[]).map(s=>({id:String(s.id),name:String(s.name||'Sub-account'),icon:s.icon||'',start:+s.start||0}))})),
     tx:(j.tx||[]).map((t,i)=>({id:String(t.id),kind:t.kind,date:t.date,amount:+t.amount||0,acct:String(t.acct),sub:t.sub?String(t.sub):'',to:t.to==null?null:String(t.to),toSub:t.toSub?String(t.toSub):'',cat:t.cat||'',note:t.note||'',created:t.created||t0+i})),
     currency:j.currency||'₱'};
 }
@@ -326,6 +412,62 @@ const money=c=>(c<0?'-':'')+S.currency+(Math.abs(c)/100).toLocaleString('en-PH',
 /* A bank holds money in "pockets": its main balance plus any sub-accounts you add
    (for example Regular Savings or Educational Savings). Balances are always
    calculated from the transactions, so devices never disagree about them. */
+
+/* ---------- Philippine banks & wallets: brand-colour logo library ----------
+   Matched automatically by account name (e.g. "BDO Savings" → BDO). The badges are
+   brand-colour monograms (not the official trademarked artwork); upload a real logo
+   in Edit account to replace any of them. */
+const PHBANKS=[
+ {k:'bdo',n:'BDO',c:'#0a3a8c',f:'#ffd23f',t:'BDO',g:'Banks',m:/\bbdo\b|banco de oro/},
+ {k:'bpi',n:'BPI',c:'#b3202c',f:'#fff',t:'BPI',g:'Banks',m:/\bbpi\b|bank of the philippine islands/},
+ {k:'metrobank',n:'Metrobank',c:'#0b3f8f',f:'#fff',t:'MB',g:'Banks',m:/metrobank|\bmbtc\b/},
+ {k:'landbank',n:'Landbank',c:'#0b8a3e',f:'#ffe14d',t:'LBP',g:'Banks',m:/land ?bank|\blbp\b/},
+ {k:'pnb',n:'PNB',c:'#0c4da2',f:'#fff',t:'PNB',g:'Banks',m:/\bpnb\b|philippine national bank/},
+ {k:'security',n:'Security Bank',c:'#0a8c5b',f:'#fff',t:'SB',g:'Banks',m:/security ?bank|\bsecb\b/},
+ {k:'unionbank',n:'UnionBank',c:'#f58220',f:'#fff',t:'UB',g:'Banks',m:/union ?bank|\bubp\b/},
+ {k:'rcbc',n:'RCBC',c:'#0b4a9e',f:'#fff',t:'RCBC',g:'Banks',m:/\brcbc\b/},
+ {k:'chinabank',n:'China Bank',c:'#c8102e',f:'#fff',t:'CBC',g:'Banks',m:/china ?bank|\bcbc\b/},
+ {k:'eastwest',n:'EastWest',c:'#6a2c91',f:'#fff',t:'EW',g:'Banks',m:/east ?west/},
+ {k:'psbank',n:'PSBank',c:'#1b5fb4',f:'#fff',t:'PSB',g:'Banks',m:/\bpsbank\b|\bpsb\b|philippine savings bank/},
+ {k:'pbcom',n:'PBCom',c:'#7a1f2b',f:'#fff',t:'PBC',g:'Banks',m:/\bpbcom\b/},
+ {k:'robinsons',n:'Robinsons Bank',c:'#e2231a',f:'#fff',t:'RB',g:'Banks',m:/robinsons? ?bank/},
+ {k:'sterling',n:'Sterling Bank',c:'#1d4e89',f:'#fff',t:'SBA',g:'Banks',m:/sterling/},
+ {k:'aub',n:'AUB',c:'#0e3b73',f:'#fff',t:'AUB',g:'Banks',m:/\baub\b|asia united/},
+ {k:'bankcom',n:'Bank of Commerce',c:'#0b6b3a',f:'#fff',t:'BC',g:'Banks',m:/bank of commerce|\bbankcom\b/},
+ {k:'hsbc',n:'HSBC',c:'#db0011',f:'#fff',t:'HSBC',g:'Banks',m:/\bhsbc\b/},
+ {k:'citibank',n:'Citibank',c:'#0b5cab',f:'#fff',t:'citi',g:'Banks',m:/citi ?bank|\bciti\b/},
+ {k:'scb',n:'Standard Chartered',c:'#0a7a3f',f:'#fff',t:'SC',g:'Banks',m:/standard chartered/},
+ {k:'ofbank',n:'OFBank',c:'#004b8d',f:'#fff',t:'OFB',g:'Banks',m:/\bofbank\b|overseas filipino bank/},
+ {k:'gcash',n:'GCash',c:'#0a6cf0',f:'#fff',t:'G',g:'Wallets & digital banks',m:/g-?cash/},
+ {k:'maya',n:'Maya',c:'#10d874',f:'#07150d',t:'maya',g:'Wallets & digital banks',m:/\bmaya\b|paymaya/},
+ {k:'gotyme',n:'GoTyme',c:'#0fc6e8',f:'#06222a',t:'GT',g:'Wallets & digital banks',m:/go ?tyme/},
+ {k:'maribank',n:'MariBank',c:'#ff6a2b',f:'#fff',t:'MARI',g:'Wallets & digital banks',m:/mari ?bank/},
+ {k:'seabank',n:'SeaBank',c:'#f05a28',f:'#fff',t:'SEA',g:'Wallets & digital banks',m:/sea ?bank/},
+ {k:'cimb',n:'CIMB',c:'#d9121f',f:'#fff',t:'CIMB',g:'Wallets & digital banks',m:/\bcimb\b/},
+ {k:'tonik',n:'Tonik',c:'#6d28d9',f:'#fff',t:'TK',g:'Wallets & digital banks',m:/\btonik\b/},
+ {k:'uniondigital',n:'UnionDigital',c:'#ff9a1f',f:'#2a1500',t:'UD',g:'Wallets & digital banks',m:/union ?digital/},
+ {k:'own',n:'OwnBank',c:'#00a99d',f:'#fff',t:'OWN',g:'Wallets & digital banks',m:/\bown ?bank\b/},
+ {k:'netbank',n:'Netbank',c:'#1f3a93',f:'#fff',t:'NB',g:'Wallets & digital banks',m:/net ?bank/},
+ {k:'coins',n:'Coins.ph',c:'#0a64ff',f:'#fff',t:'COIN',g:'Wallets & digital banks',m:/coins\.?ph|\bcoins\b/},
+ {k:'shopeepay',n:'ShopeePay',c:'#ee4d2d',f:'#fff',t:'SP',g:'Wallets & digital banks',m:/shopee ?pay|spay/},
+ {k:'grabpay',n:'GrabPay',c:'#00a94f',f:'#fff',t:'GP',g:'Wallets & digital banks',m:/grab ?pay/},
+ {k:'paypal',n:'PayPal',c:'#0a2f87',f:'#fff',t:'PP',g:'Wallets & digital banks',m:/paypal/},
+ {k:'wise',n:'Wise',c:'#9fe870',f:'#163300',t:'WISE',g:'Wallets & digital banks',m:/\bwise\b/},
+ {k:'pagibig',n:'Pag-IBIG',c:'#e03a3e',f:'#fff',t:'PAG',g:'Government & savings',m:/pag-?ibig|\bmp2\b|\bhdmf\b/},
+ {k:'sss',n:'SSS',c:'#0a4ea2',f:'#fff',t:'SSS',g:'Government & savings',m:/\bsss\b/},
+ {k:'gsis',n:'GSIS',c:'#1a56a0',f:'#fff',t:'GSIS',g:'Government & savings',m:/\bgsis\b/},
+ {k:'philhealth',n:'PhilHealth',c:'#00a651',f:'#fff',t:'PH',g:'Government & savings',m:/philhealth/},
+ {k:'cash',n:'Cash',c:'#16a34a',f:'#fff',t:'₱',g:'Other',m:/^\s*(cash|wallet|pera|cash on hand)\s*$/},
+ {k:'credit',n:'Credit card',c:'#475569',f:'#fff',t:'CC',g:'Other',m:/credit ?card/},
+];
+const PHMAP=Object.fromEntries(PHBANKS.map(b=>[b.k,b]));
+/* explicit choice wins; 'none' = initials only; otherwise guess from the account name */
+function brandOf(a){
+  if(a.brand==='none')return null;
+  if(a.brand&&PHMAP[a.brand])return PHMAP[a.brand];
+  const n=String(a.name||'').toLowerCase();
+  return PHBANKS.find(b=>b.m.test(n))||null;
+}
 const subsOf=a=>a.subs||[];
 /* effect of a transaction on one pocket (id = bank, sub = '' for the main balance), in cents */
 function effP(t,id,sub){
@@ -382,6 +524,8 @@ function logoHTML(a,big){
   const c=big?' lg':'';
   if(a.logo)return`<img class="logo${c}" src="${esc(a.logo)}" alt="">`;
   if(a.icon)return`<span class="logo em${c}">${esc(a.icon)}</span>`;
+  const b=brandOf(a);
+  if(b)return`<span class="logo b l${b.t.length}${c}" style="background:linear-gradient(145deg,color-mix(in srgb,${b.c} 88%,#fff),${b.c});color:${b.f}">${esc(b.t)}</span>`;
   return`<span class="logo${c}" style="background:${a.color}">${esc(initials(a.name))}</span>`;
 }
 /* shrink an uploaded picture to a small square so it stays light for sync */
@@ -436,7 +580,7 @@ function instCard(a){
   if(showMain(a))rows.push({sub:'',name:mainName(a),icon:'🏦',ps:pstats(a,'',cur)});
   subsOf(a).forEach(x=>rows.push({sub:x.id,name:x.name,icon:x.icon||'💰',ps:pstats(a,x.id,cur)}));
   const kcell=c=>compact?`<td class="n k">${K(c)}</td>`:'';
-  return`<div class="inst" style="--c:${a.color}">
+  return`<div class="inst" style="--c:${(brandOf(a)||{}).c||a.color}">
     <div class="ihead" data-acc="${esc(a.id)}">${logoHTML(a)}<div class="iname">${esc(a.name)}<small>${esc(a.type)}</small></div></div>
     <table class="irows">`+rows.map(r=>`<tr data-go data-acc="${esc(a.id)}" data-sub="${esc(r.sub)}"><td class="ic">${esc(r.icon)}</td><td>${esc(r.name)}</td><td class="n ${r.ps.closing<0?'neg':''}">${money(r.ps.closing)}</td>${kcell(r.ps.closing)}</tr>`).join('')+
     `<tr class="tot"><td colspan="2">Total ${esc(a.name)}:</td><td class="n ${s.closing<0?'neg':''}">${money(s.closing)}</td>${kcell(s.closing)}</tr></table></div>`;
@@ -445,7 +589,7 @@ function vOverview(v){
   const accts=visible(cur);
   if(!S.accounts.length){
     v.innerHTML=`<div class="panel"><div class="empty"><b style="font-size:17px;color:var(--ink)">Welcome</b><br>Add your first account to start tracking.<div class="chips">`+
-      SUGGEST.map(n=>`<button data-n="${n}">${n}</button>`).join('')+`<button class="pri" id="new">Other…</button></div></div></div>`;
+      SUGGEST.map(n=>`<button data-n="${n}">${logoHTML({name:n,color:'#888'})}${n}</button>`).join('')+`<button class="pri" id="new">Other…</button></div></div></div>`;
     v.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>editAccount(null,b.dataset.n));
     $('#new').onclick=()=>editAccount(null);return;
   }
@@ -619,13 +763,14 @@ const dlg=$('#dlg');
 const emoRow=()=>EMOJIS.map(e=>`<button type="button" class="emo" data-e="${e}">${e}</button>`).join('');
 function editAccount(id,preName){
   const a=id?acct(id):{name:preName||'',type:preName==='CASH'?'Cash':['GCASH','MAYA','GOTYME'].includes(preName)?'E-wallet':'Bank',color:COLORS[S.accounts.length%COLORS.length],start:'',since:cur,logo:'',icon:'',mainLabel:''};
-  let logo=a.logo||'';
+  let logo=a.logo||'',brand=a.brand||'',picked=false;
   dlg.innerHTML=`<form method="dialog" id="f"><h3>${id?'Edit account':'Add account'}</h3>
    <div><label for="an">Name</label><input id="an" value="${esc(a.name)}" required placeholder="e.g. GoTyme Bank"></div>
    <div><label>Logo</label><div class="logopick"><span id="lgprev"></span>
-     <div class="btns"><button type="button" id="lgup">Upload image</button><button type="button" id="lgrm">Remove</button></div><input type="file" id="lgfile" accept="image/*" hidden></div>
+     <div class="btns"><button type="button" id="lgup">Upload logo</button><button type="button" id="lglib">Bank library</button><button type="button" id="lgrm">Remove</button></div><input type="file" id="lgfile" accept="image/*" hidden></div>
+     <div class="lib" id="lib" hidden></div>
      <div class="emopick">${emoRow()}<input id="lgemo" maxlength="4" value="${esc(a.icon||'')}" placeholder="or type an emoji" style="width:150px"></div>
-     <div class="hint" style="padding:6px 0 0">Upload your bank's logo, or pick an emoji. With neither, the initials on the account color are used.</div></div>
+     <div class="hint" style="padding:6px 0 0">Logos of Philippine banks and wallets are picked automatically from the name. You can also choose one from the library, upload your own image, or use an emoji.</div></div>
    <div class="row2"><div><label for="at">Type</label><select id="at">${TYPES.map(t=>`<option ${t===a.type?'selected':''}>${t}</option>`).join('')}</select></div>
    <div><label for="ab">Starting balance</label><input id="ab" type="number" step="0.01" inputmode="decimal" value="${a.start}" placeholder="0.00"></div></div>
    <div class="row2"><div><label for="as">Starting month</label><input id="as" type="month" value="${a.since}" required></div>
@@ -635,19 +780,25 @@ function editAccount(id,preName){
    <div class="acts">${id?'<button type="button" class="danger sp" id="del">Delete</button>':''}<button type="button" id="cx">Cancel</button><button class="pri" value="ok">Save</button></div></form>`;
   dlg.showModal();$('#cx').onclick=()=>dlg.close();
   const color=()=>(document.querySelector('input[name=col]:checked')||{}).value||a.color;
-  const prev=()=>{$('#lgprev').innerHTML=logoHTML({name:$('#an').value||'?',color:color(),logo,icon:$('#lgemo').value.trim()},true)};
-  prev();$('#an').oninput=prev;$('#lgemo').oninput=()=>{if($('#lgemo').value.trim())logo='';prev()};
+  const prev=()=>{$('#lgprev').innerHTML=logoHTML({name:$('#an').value||'?',color:color(),logo,brand,icon:$('#lgemo').value.trim()},true)};
+  const drawLib=()=>{let g='',last='';PHBANKS.forEach(b=>{if(b.g!==last){g+=`<h4>${b.g}</h4>`;last=b.g}
+    g+=`<button type="button" data-b="${b.k}" class="${brand===b.k?'on':''}">${logoHTML({name:b.n,brand:b.k})}${esc(b.n)}</button>`});
+    $('#lib').innerHTML=g;$('#lib').querySelectorAll('button').forEach(x=>x.onclick=()=>{brand=x.dataset.b;logo='';$('#lgemo').value='';picked=true;drawLib();prev()})};
+  $('#lglib').onclick=()=>{const l=$('#lib');l.hidden=!l.hidden;if(!l.hidden)drawLib()};
+  document.querySelectorAll('input[name=col]').forEach(r=>r.addEventListener('change',()=>{picked=true}));
+  prev();$('#an').oninput=prev;$('#lgemo').oninput=()=>{if($('#lgemo').value.trim()){logo='';brand='none'}prev()};
   document.querySelectorAll('input[name=col]').forEach(r=>r.onchange=prev);
-  document.querySelectorAll('#f .emo').forEach(b=>b.onclick=()=>{$('#lgemo').value=b.dataset.e;logo='';prev()});
+  document.querySelectorAll('#f .emo').forEach(b=>b.onclick=()=>{$('#lgemo').value=b.dataset.e;logo='';brand='none';prev()});
   $('#lgup').onclick=()=>$('#lgfile').click();
-  $('#lgfile').onchange=e=>{const f=e.target.files[0];if(f)resizeImage(f,d=>{logo=d;prev()})};
-  $('#lgrm').onclick=()=>{logo='';$('#lgemo').value='';prev()};
+  $('#lgfile').onchange=e=>{const f=e.target.files[0];if(f)resizeImage(f,d=>{logo=d;brand='';prev()})};
+  $('#lgrm').onclick=()=>{logo='';$('#lgemo').value='';brand='none';prev()};
   if(id)$('#del').onclick=()=>{const n=S.tx.filter(t=>involves(t,id)).length;
     if(confirm(`Delete "${a.name}"${n?` and its ${n} transaction${n>1?'s':''} (including transfers to or from it)`:''}? This cannot be undone.`)){
       delAccount(id);tab='overview';dlg.close();render();toast('Deleted')}};
   $('#f').onsubmit=()=>{
     const name=$('#an').value.trim();if(!name)return;
-    const o={name,type:$('#at').value,start:parseFloat($('#ab').value)||0,since:$('#as').value||cur,color:color(),logo,icon:logo?'':$('#lgemo').value.trim(),mainLabel:$('#aml').value.trim()};
+    const emo=logo?'':$('#lgemo').value.trim(),bb=brandOf({name,brand});
+    const o={name,type:$('#at').value,start:parseFloat($('#ab').value)||0,since:$('#as').value||cur,color:(!id&&!picked&&bb)?bb.c:color(),logo,icon:emo,brand,mainLabel:$('#aml').value.trim()};
     const rec=id?{...a,...o}:{id:uid(),created:Date.now(),subs:[],...o};
     putAccount(rec);
     if(!id){tab='a'+rec.id;subView[rec.id]='all';if(rec.since>cur){cur=rec.since;P.cur=cur;savePrefs()}}
